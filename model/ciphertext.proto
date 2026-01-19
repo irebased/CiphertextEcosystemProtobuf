@@ -1,0 +1,46 @@
+syntax = "proto3";
+
+package model.ciphertext;
+
+// Represents a ciphertext input and its metadata.
+message Ciphertext {
+  // The ciphertext must always be transmitted in binary format.
+  // If the ciphertext is encoded, please decode it to a bitstream first.
+  bytes bytes = 1;
+
+  CiphertextMetadata metadata = 2;
+}
+
+// Metadata associated with the ciphertext.
+// This structure is designed to be extensible.
+message CiphertextMetadata {
+  // Generic type tagging so downstream tools can handle custom types of data,
+  // e.g. "Semaphore" for tools designed to interface with semaphore ciphers.
+  string type = 1;
+
+  // Metadata about how the bytes should be encoded.
+  EncodingMetadata encoding = 2;
+}
+
+// Metadata about how the bytes should be encoded.
+message EncodingMetadata {
+  // How a given ciphertext blob should be encoded.
+  Encoding encoding = 1;
+
+  // If the Encoding is BASE_CONVERSION, the base will specify which base to convert to;
+  // e.g., 2 for binary, 8 for octal, 10 for decimal, 16 for hexadecimal, 64 for base64.
+  int32 base = 2;
+}
+
+// Enum for representing encoding types.
+// Can be extended for additional encoding support.
+enum Encoding {
+  ENCODING_UNSPECIFIED = 0;
+
+  BASE_CONVERSION = 1;
+  ASCII = 2;
+  LATIN1 = 3;
+  UTF8 = 4;
+  UTF16 = 5;
+  UTF32 = 6;
+}
